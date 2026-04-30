@@ -1,0 +1,307 @@
+# BACKUP:
+# as of 220104,
+# includes deprecated "tape" representation of states
+#
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Reinforcement-learning environment for the equation-solving game.
+Actions may move the cursor or manipulate the equation and lead
+to corresponding updates of the environment (equation),
+producing a reward.
+
+Created on Fri Dec 24 16:13:50 2021
+
+@author: dabelow
+"""
+
+import torch
+
+import isympy
+from isympy.transform import SUCCESS, ERROR, INVALID_TARGET, UNSUPPORTED_OPERATION
+
+from isympy.polish import polish_to_str
+
+class Environment():
+    def __init__(self,
+                 size, # size of the input tape
+                 eqn,
+                 actions,
+                 rewards,
+                 variable = 'x',
+                 dtype = torch.float32,
+                 normalized = True,
+                 show_equals_sign = False,
+                 symbols = [' '] + isympy.polish.SYMBOLS):
+        self.size = size # maximal size of polish string of the equation (or either side of it, depending on representation)
+        self.equation = eqn
+        self.position = len(eqn.get_LHS_polish()) # initial position at equality sign (root level)
+        self.actions = actions
+        self.rewards = rewards
+        self.variable = variable
+        
+        if not 'complete' in self.rewards:
+            self.rewards['complete'] = 0
+        if not 'out-of-bounds' in self.rewards:
+            self.rewards['out-of-bounds'] = 0
+        if not 'invalid-action' in self.rewards:
+            self.rewards['invalid-action'] = 0
+            
+        self.dtype = dtype
+        self.normalized = normalized
+        self.symbols = symbols + [variable]
+        if show_equals_sign:
+            self.symbols += ['|']
+        
+        self.symbols_dict = {}
+        for k, s in enumerate(self.symbols):
+            self.symbols_dict[s] = k
+            
+    def __str__(self):
+        eqnStr = self.equation.str_polish()
+        #return eqnStr[:self.position] + '[' + eqnStr[self.position] + ']' + eqnStr[self.position+1:]
+        return eqnStr
+    
+    def get_size(self):
+        return self.size
+    
+    def get_state_tape(self):
+        """
+        Get the tape representation of the current state,
+        i.e., the polish string of the equation centered
+        at the current position offset, transformed to
+        numerical values according to the symbols_dict.
+        
+        Raises
+        ------
+        IndexError
+            if the string representation exceeds the tape size
+            
+        Returns
+        -------
+        state : torch.tensor.Tensor
+            A tensor representing the current state tape
+
+        """
+        # create tensor with all units empty
+        state = torch.full((self.size,), self.symbols_dict[' '], dtype = self.dtype)
+        stateStrPolish = self.equation.str_polish()
+        startIndex = self.size // 2 - self.position
+        endIndex = startIndex + len(stateStrPolish)
+        if 0 <= startIndex and endIndex <= self.size:
+            for k, ch in enumerate(stateStrPolish):
+                state[startIndex + k] = self.symbols_dict[ch]
+                
+            if self.normalized:
+                state /= len(self.symbols)
+            
+            return state
+        else:
+            raise IndexError(f"The length of the polish-string representation ({len(stateStrPolish)}) combined with the current position offet ({self.position}) exceeds the environment's tape capacity ({self.size}).")
+            
+    def get_state_matrix_shifted(self):
+        """
+        Get the matrix representation of the current state,
+        i.e., the S x D encoding of the equation's polish string
+        centered at the current position offset. Here S is the
+        tape size (maximal string length) and D is the number of
+        symbols (operations and values). The (s, d) entry is 1
+        if the tape at position s carries the d-th symbol
+        and 0 (= empty cell) otherwise.
+
+        Raises
+        ------
+        IndexError
+            if the string representation exceeds the tape size
+
+        Returns
+        -------
+        state : torch.tensor.Tensor
+            A tensor representing the current state as a matrix.
+
+        """
+        # create empty tensor
+        state = torch.zeros((self.size, len(self.symbols)))
+        # TODO: allow history?
+        
+        stateStrPolish = self.equation.str_polish()
+        startIndex = self.size // 2 - self.position
+        endIndex = startIndex + len(stateStrPolish)
+        if 0 <= startIndex and endIndex <= self.size:
+            for k, ch in enumerate(stateStrPolish):
+                state[startIndex + k, self.symbols_dict[ch]] = 1
+            return state
+        else:
+            raise IndexError(f"The length of the polish-string representation ({len(stateStrPolish)}) combined with the current position offet ({self.position}) exceeds the environment's tape capacity ({self.size}).")
+            
+    def get_state_matrix(self):
+        """
+        Get the matrix representation of the current state,
+        i.e., the 2S x D encoding of the equation's polish string
+        centered at equality sign. Here S is the
+        tape size (maximal string length for either
+        side of the equation) and D is the number of
+        symbols (operations and values). The (s, d) entry is 1
+        if the tape at position s carries the d-th symbol
+        and 0 (= empty cell) otherwise.
+        Note that the order of the left-hand side is reversed.
+
+        Raises
+        ------
+        IndexError
+            if the string representation exceeds the tape size
+
+        Returns
+        -------
+        state : torch.tensor.Tensor
+            A tensor representing the current state as a matrix.
+
+        """
+        # create empty tensor
+        state = torch.zeros((2*self.size, len(self.symbols)))
+        # TODO: allow history?
+        
+        lhsStrPolish = polish_to_str(self.equation.get_LHS_polish())
+        if len(lhsStrPolish) > self.size:
+            raise IndexError(f"The length of the polish-string representation of the left-hand side ({len(lhsStrPolish)}) exceeds the environment's tape capacity ({self.size}).")
+        rhsStrPolish = polish_to_str(self.equation.get_RHS_polish())
+        if len(rhsStrPolish) > self.size:
+            raise IndexError(f"The length of the polish-string representation of the right-hand side ({len(rhsStrPolish)}) exceeds the environment's tape capacity ({self.size}).")
+        
+        for k, ch in enumerate(lhsStrPolish):
+            state[self.size - k - 1, self.symbols_dict[ch]] = 1
+        for k, ch in enumerate(rhsStrPolish):
+            state[self.size + k, self.symbols_dict[ch]] = 1
+        return state
+        
+    def is_finished(self):
+        return self.equation.is_solved(self.variable)
+    
+    def move_cursor(self, steps):
+        """
+        Move the cursor by the specified number of steps.
+        Note that this may place the cursor out of bounds;
+        when called by an action within the step() function,
+        this will produce an 'out-of-bounds' reward and will
+        reset the cursor to the closest position in bounds
+        (i.e., left or right boundary).
+
+        Parameters
+        ----------
+        steps : int
+            number of steps by which the cursor should be moved
+            (negative: to the left; positive: to the right)
+
+        Returns
+        -------
+        int
+            SUCCESS
+
+        """
+        self.position += steps
+        return SUCCESS
+    
+    def step(self, action):
+        """
+        Perform one step in the environment by carrying out
+        the selected action and receiving the associated reward.
+
+        Parameters
+        ----------
+        action : int or (int, int)
+            index of the selected action
+            or position + index of the selected action
+
+        Returns
+        -------
+        float
+            the generated reward
+
+        """
+        if isinstance(action, int):
+            # single index action code
+            action_index = action
+        else:
+            action_index = action[0]
+            self.position = action[1]
+            
+        if 0 <= action_index and action_index < len(self.actions):
+            status = self.actions[action_index].do(self)
+            if status == SUCCESS:
+                # evaluate new situation
+                if self.is_finished():
+                    # equation solved
+                    return self.rewards['complete']
+                #elif self.position < 0:
+                #    # out of bounds
+                #    self.position = 0
+                #    return self.rewards['out-of-bounds']
+                #elif self.position >= len(self.equation):
+                #    self.position = len(self.equation) - 1
+                #    return self.rewards['out-of-bounds']
+                elif len(self.equation) > self.size:
+                    raise(RuntimeError(f"The equation exceeded the size limit of {self.size} units."))
+            elif status == ERROR:
+                raise(RuntimeError("An unspecified error occurred when performing the selected action."))
+            elif status == INVALID_TARGET or status == UNSUPPORTED_OPERATION:
+                return self.rewards['invalid-action']
+            # no reward
+            return 0
+                    
+        else:
+            raise(IndexError(f"Invalid action selection ({action_index}): must be an integer between 0 and {len(self.actions) - 1} (incl.)"))
+            
+    def transform_equation_with_shifts(self, ftransform):
+        """
+        Apply the specified transformation acting on or
+        involving the term at the cursor position to the
+        equation.
+        For possible transformations, see isympy.transform.
+
+        Parameters
+        ----------
+        ftransform : function Equation x int -> int, Equation
+            the transformation to be applied
+
+        Returns
+        -------
+        int
+            a status code indicating whether or not the
+            transformation was successful
+
+        """
+        rootLevelTransformation = (self.position == len(self.equation.get_LHS_polish()))
+        
+        status, self.equation = ftransform(self.equation, self.position)
+        
+        if rootLevelTransformation:
+            self.position = len(self.equation.get_LHS_polish())
+        return status
+    
+    def transform_equation(self, ftransform):
+        """
+        Apply the specified transformation acting on or
+        involving the term at the cursor position to the
+        equation.
+        For possible transformations, see isympy.transform.
+
+        Parameters
+        ----------
+        ftransform : function Equation x int -> int, Equation
+            the transformation to be applied
+
+        Returns
+        -------
+        int
+            a status code indicating whether or not the
+            transformation was successful
+
+        """
+        
+        # note: negative offset transforms left-hand side,
+        #     nonnegative offset transforms right-hand side
+        #     of equatio
+        
+        status, self.equation = ftransform(self.equation, self.position)
+        
+        return status
