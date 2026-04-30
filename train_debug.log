@@ -1,0 +1,176 @@
+/Users/aikenkazin/.matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /var/folders/tz/08br647j7n5_q0ydtrh6ltpc0000gn/T/matplotlib-6xqjcs91 because there was an issue with the default path (/Users/aikenkazin/.matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+
+Fontconfig error: No writable cache directories
+	/opt/homebrew/var/cache/fontconfig
+	/Users/aikenkazin/.cache/fontconfig
+	/Users/aikenkazin/.fontconfig
+Matplotlib is building the font cache; this may take a moment.
+/Users/aikenkazin/all_projects/RL/dabellow/symbolic_rl_dabellow_ax_b/rlenv/platforms.py:1806: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:837.)
+  if math.isnan(loss):
+Hello from dwutil.ml!
+Hello from dwutil.ml.pytorch!
+show plots? False
+CUDA devices: 0
+symbols: ['+', '*', '^', '(', ')']
+symbols: ['+', '*', '^', '(', ')']
+new environment: /solver/
+term size: 5
+stack size: 5
+processing timeout: 10
+number of symbols: 8
+['x', '+', '*', '^', '(', ')', '#', 'R']
+number of actions: 18
+  0: [push constant to stack: -1]
+  1: [push constant to stack: 0]
+  2: [push constant to stack: 1]
+  3: [apply on stack: +]
+  4: [apply on stack: *]
+  5: [apply on stack: ^]
+  6: [apply on equation: + from right]
+  7: [apply on equation: * from right]
+  8: [push term to stack: -5]
+  9: [push term to stack: -4]
+ 10: [push term to stack: -3]
+ 11: [push term to stack: -2]
+ 12: [push term to stack: -1]
+ 13: [push term to stack: 0]
+ 14: [push term to stack: 1]
+ 15: [push term to stack: 2]
+ 16: [push term to stack: 3]
+ 17: [push term to stack: 4]
+network dimensions:
+    input: 280
+    output: 18
+singular actions: []
+Equation generator: integer equations of the form a*x + b = c
+network parameters: 790518
+XP: False
+adap_learning_rate: None
+adap_greediness: None
+monitoring 0 actions: []
+Saved initial solver configuration as './runs/axb_cint_smoke-TS5-SS5-LD1000D500-d2qn-f32-m_ia-M10000-p4-TUS100-_g0.9-sgd-_h0.05-B64-_e+exp,10.0,0.1-t0.pt'.
+ALPHABET: ['x', '+', '*', '^', '(', ')', '#', 'R']
+ACTION TABLE:
+    [  0] [push constant to stack: -1]
+    [  1] [push constant to stack: 0]
+    [  2] [push constant to stack: 1]
+    [  3] [apply on stack: +]
+    [  4] [apply on stack: *]
+    [  5] [apply on stack: ^]
+    [  6] [apply on equation: + from right]
+    [  7] [apply on equation: * from right]
+    [  8] [push term to stack: -5]
+    [  9] [push term to stack: -4]
+    [ 10] [push term to stack: -3]
+    [ 11] [push term to stack: -2]
+    [ 12] [push term to stack: -1]
+    [ 13] [push term to stack: 0]
+    [ 14] [push term to stack: 1]
+    [ 15] [push term to stack: 2]
+    [ 16] [push term to stack: 3]
+    [ 17] [push term to stack: 4]
+REWARDS:
+    complete: 3
+    invalid-action: -1
+    numerical-overflow: 0
+    stack-overflow: -0.25
+    stack-penalty: 1
+    assumptions-penalty: 0.25
+    out-of-bounds: 0
+    timeout: 0
+    solved: 3
+    indeterminate: 0
+    invalid-domain: 0
+    excessive-resources: 0
+platform ID: d2qn-f32-m_ia-M10000-p4-TUS100-_g0.9-sgd-_h0.05-B64-_e+exp,10.0,0.1
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 1.0)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 1.0)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 1.0)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 1.0)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 1.0)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 1.0)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 1.0)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 1.0)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9999280028799232)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.999847013004263)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9998110198436109)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9997840259179265)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9997480352767074)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.999739037841342)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.999649068436103)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.999622079368888)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9995950911113328)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9995141311963835)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9995051361000472)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.999487146177225)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9994781513507374)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9994601619676049)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.999415190083813)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9993792141957322)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9993432397466581)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9993252530617306)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9992802879232153)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9992353250329008)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9991723807632236)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9991543974954417)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9991454059964243)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9991004498500375)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9991004498500375)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9990554959514019)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9989925642693197)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9989476157648283)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9988936805259557)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9988846916340951)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9988397485231005)
+/solver/ current success rate: 0.0 (learning rate: 0.05, greediness: 0.9987858197560683)
+Saved solver snapshot as './runs/axb_cint_smoke-TS5-SS5-LD1000D500-d2qn-f32-m_ia-M10000-p4-TUS100-_g0.9-sgd-_h0.05-B64-_e+exp,10.0,0.1-t137.pt'.
+Finished training in 0:00:01
+solved equations: 0 (out of 41)
+action stats: (2, 18)
