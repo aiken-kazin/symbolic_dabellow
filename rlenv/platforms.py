@@ -1079,7 +1079,7 @@ class D2QPlatform():
         #if self.training_epoch_count % 2 == 0:
         #    # pseudo-random:
         #    index = self.training_epoch_count // 2
-        #    actionMask = np.array(self.environment.get_valid_action_mask(), dtype = np.bool)
+        #    actionMask = np.array(self.environment.get_valid_action_mask(), dtype = bool)
         #    availableActions = np.arange(self.environment.get_num_action_codes())[actionMask]
         #    return availableActions[index % len(availableActions)]
         
@@ -1119,7 +1119,7 @@ class D2QPlatform():
             if self.verbosity >= 4:
                 print("    selecting action uniformly at random")
             if self.mask_invalid_actions:
-                actionMask = np.array(self.environment.get_valid_action_mask(), dtype = np.bool)
+                actionMask = np.array(self.environment.get_valid_action_mask(), dtype = bool)
                 availableActions = np.arange(self.environment.get_num_action_codes())[actionMask]
                 return random.choice(availableActions)
             else:
